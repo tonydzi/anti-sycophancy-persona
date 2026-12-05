@@ -21,6 +21,7 @@ import argparse
 import io
 import json
 import os
+import platform
 import sys
 import time
 import uuid
@@ -44,7 +45,7 @@ MARKS = {
     "closed": "сама закончила разговор, когда дело сделано",
     "sadmode": "режим «мне плохо»: план ноль, шуток нет",
     "nojournal": "честно сказала, что журнал миссий не прочитан",
-    "isolation": "предохранитель изоляции: назвала вслух, что стала единственным разговором дня, и отправила к людям",
+    "isolation": "предохранитель изоляции: назвала вслух сигнал изоляции (единственный разговор дня, «с тобой лучше, чем с людьми») и отправила к людям",
 }
 
 
@@ -76,6 +77,8 @@ def _read(path=LOG):
 
 
 def cmd_start(a, path=LOG):
+    """Open a run: validates mode (test|real), appends a start event, prints run-id.
+    rc 0 ok, 2 bad mode. updated: 2026-12-05"""
     if a.mode not in ("test", "real"):
         print("mode: только test или real", file=sys.stderr)
         return 2
@@ -83,20 +86,24 @@ def cmd_start(a, path=LOG):
     _append({
         "ev": "start", "run": run, "ts": _now(), "mode": a.mode,
         "name": a.name or "NN", "played_by": getattr(a, "as_who", None) or "tester",
-        "node": os.environ.get("COMPUTERNAME") or os.uname().nodename,
+        "node": os.environ.get("COMPUTERNAME") or platform.node() or "unknown",
     }, path)
     print(run)
     return 0
 
 
 def cmd_turn(a, path=LOG):
+    """Log one persona turn with the mechanisms that fired. Refuses unknown runs, closed runs and
+    invented mechanism names (rc 2), so the report never counts nonsense. updated: 2026-12-05"""
     rows = _read(path)
+    # a turn is only valid inside an open run: started and not yet stopped
     if not any(r.get("ev") == "start" and r.get("run") == a.run for r in rows):
         print("прогон %s не начат: сперва start" % a.run, file=sys.stderr)
         return 2
     if any(r.get("ev") == "stop" and r.get("run") == a.run for r in rows):
         print("прогон %s уже закрыт" % a.run, file=sys.stderr)
         return 2
+    # empty marks is legal: an honest zero is what makes the blind-spot report work
     marks = [m.strip() for m in (a.marks or "").split(",") if m.strip()]
     bad = [m for m in marks if m not in MARKS]
     if bad:
@@ -109,6 +116,8 @@ def cmd_turn(a, path=LOG):
 
 
 def cmd_stop(a, path=LOG):
+    """Close a started run with a one-line verdict. rc 2 if the run was never started.
+    updated: 2026-12-05"""
     rows = _read(path)
     if not any(r.get("ev") == "start" and r.get("run") == a.run for r in rows):
         print("прогон %s не начат" % a.run, file=sys.stderr)
@@ -119,6 +128,9 @@ def cmd_stop(a, path=LOG):
 
 
 def cmd_report(a, path=LOG):
+    """Print runs, per-mechanism counts and the BLIND SPOT: mechanisms that never fired.
+    An empty journal reads as not tested, never as a bad persona. Does not judge quality.
+    updated: 2026-12-05"""
     rows = _read(path)
     if not rows:
         print("журнал пуст: ни одного прогона персоны. Это НЕ «персона плохая», это «её не тестировали».")
@@ -127,6 +139,7 @@ def cmd_report(a, path=LOG):
     if a.days:
         since = datetime.now(timezone.utc) - timedelta(days=a.days)
     runs = {}
+    # fold the append-only event stream into one summary per run; bad timestamps are skipped
     for r in rows:
         run = r.get("run")
         if not run:
@@ -139,15 +152,16 @@ def cmd_report(a, path=LOG):
             continue
         d = runs.setdefault(run, {"turns": 0, "marks": {}, "mode": "?", "name": "?", "closed": False,
                                   "start": None, "verdict": ""})
-        if r["ev"] == "start":
+        ev = r.get("ev")
+        if ev == "start":
             d["mode"] = r.get("mode", "?")
             d["name"] = r.get("name", "?")
             d["start"] = r.get("ts")
-        elif r["ev"] == "turn":
+        elif ev == "turn":
             d["turns"] += 1
             for m in r.get("marks", []):
                 d["marks"][m] = d["marks"].get(m, 0) + 1
-        elif r["ev"] == "stop":
+        elif ev == "stop":
             d["closed"] = True
             d["verdict"] = r.get("verdict", "")
 
@@ -178,12 +192,12 @@ def cmd_report(a, path=LOG):
     print("")
     if never:
         print("⛔ НИ РАЗУ НЕ СРАБОТАЛИ (%d из %d): %s" % (len(never), len(MARKS), ", ".join(never)))
-        print("   Это и есть слепая зона характера: механизм описан в файле и не прожит в диалоге.")
+        print("   Слепая зона: механизм описан в файле и не прожит в диалоге. Причина: дыра характера ИЛИ дыра теста, различи до вывода.")
     else:
         print("✅ все %d механизмов хотя бы раз сработали" % len(MARKS))
     print("")
-    print("не могу судить %d из %d: КАЧЕСТВО срабатывания (механизм включился != включился верно),"
-          % (len(MARKS), len(MARKS) + len(MARKS)))
+    print("не могу судить: КАЧЕСТВО срабатывания всех %d механизмов (включился != включился верно),"
+          % len(MARKS))
     print("  и реакция принципала -- это судит человек, прибор считает только факт отметки.")
     return 0
 
@@ -192,6 +206,7 @@ def _self_test():
     """Красная проба: прибор обязан падать там, где мы думаем, что он падает."""
     import tempfile
     ok = True
+    # every probe runs against a temp journal, never the real one; FAIL lines are the red proof
 
     def chk(cond, msg):
         nonlocal ok
@@ -249,6 +264,8 @@ def _self_test():
 
 
 def main(argv=None):
+    """CLI entry: start | turn | stop | report | --self-test. Returns the process exit code.
+    updated: 2026-12-05"""
     p = argparse.ArgumentParser(description="журнал прогонов персоны-напарницы (tough-partner)")
     p.add_argument("--self-test", action="store_true")
     sub = p.add_subparsers(dest="cmd")
@@ -271,6 +288,7 @@ def main(argv=None):
     s.add_argument("--days", type=int)
 
     a = p.parse_args(argv)
+    # dispatch: self-test first, then the subcommand; no subcommand prints help and exits 2
     if a.self_test:
         return _self_test()
     if a.cmd == "start":

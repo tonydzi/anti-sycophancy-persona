@@ -81,6 +81,7 @@ python skills/tough-partner/tools/persona_test_log.py --self-test
 | `skills/tough-partner/persona/CRISIS-PROTOCOL.md` | crisis protocol draft that overrides the whole character |
 | `skills/tough-partner/persona/test-journal.md` | fictional principal for test runs |
 | `skills/tough-partner/tools/persona_test_log.py` | run journal, no LLM, no network |
+| `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` | what `/plugin marketplace add` and `/plugin install` read |
 
 ## Not a production companion (yet)
 

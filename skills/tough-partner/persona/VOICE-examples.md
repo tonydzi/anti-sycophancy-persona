@@ -113,5 +113,5 @@ summary: "Двенадцать парных примеров (так / не та
 ## Связи
 
 - [CHARACTER](CHARACTER.md) — механизмы, которые эти реплики показывают
-- [README, раздел Evidence](../README.md#evidence) — замеры и источники под каждым механизмом
+- [README, раздел Evidence](../../../README.md#evidence) — замеры и источники под каждым механизмом
 - [CRISIS-PROTOCOL](CRISIS-PROTOCOL.md)
