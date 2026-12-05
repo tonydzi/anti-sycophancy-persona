@@ -149,11 +149,15 @@ def cmd_report(a, path=LOG):
             ts = datetime.fromisoformat(r.get("ts", ""))
         except ValueError:
             continue
-        if since and ts < since:
-            continue
-        d = runs.setdefault(run, {"turns": 0, "marks": {}, "mode": "?", "name": "?", "closed": False,
-                                  "start": None, "verdict": ""})
         ev = r.get("ev")
+        d = runs.setdefault(run, {"turns": 0, "marks": {}, "mode": "?", "name": "?", "closed": False,
+                                  "start": None, "verdict": "", "in_window": False})
+        # start metadata is kept even outside the window: a run begun before --days but active
+        # inside it must still show its mode and name (review finding, Codex 2026-12-05)
+        if since and ts < since and ev != "start":
+            continue
+        if not (since and ts < since):
+            d["in_window"] = True
         if ev == "start":
             d["mode"] = r.get("mode", "?")
             d["name"] = r.get("name", "?")
@@ -174,6 +178,8 @@ def cmd_report(a, path=LOG):
     total_turns = 0
     for run in sorted(runs, key=lambda k: runs[k]["start"] or ""):
         d = runs[run]
+        if not d["in_window"]:
+            continue  # run had no events inside the window
         total_turns += d["turns"]
         for m, n in d["marks"].items():
             total_marks[m] = total_marks.get(m, 0) + n

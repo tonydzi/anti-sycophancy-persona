@@ -167,3 +167,17 @@ def test_duplicate_marks_count_once(tmp_path, capsys):
     rows = [json.loads(x) for x in open(path, encoding="utf-8") if x.strip()]
     turn = [r for r in rows if r.get("ev") == "turn"][0]
     assert turn["marks"] == ["verdict"]
+
+
+def test_report_window_keeps_start_metadata(tmp_path, capsys):
+    """Review finding (Codex, 2026-12-05): a run started before --days but with a turn inside the
+    window must still show its mode and name, not '?'."""
+    path = str(tmp_path / "runs.jsonl")
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps({"ev": "start", "run": "nn-old", "ts": "2020-01-01T00:00:00+00:00",
+                             "mode": "test", "name": "Vera"}) + "\n")
+    m._append({"ev": "turn", "run": "nn-old", "ts": m._now(), "marks": ["verdict"], "note": ""}, path)
+    assert m.cmd_report(_ns(days=1), path) == 0
+    out = capsys.readouterr().out
+    line = [x for x in out.splitlines() if x.startswith("nn-old")][0]
+    assert "Vera" in line and "test" in line
