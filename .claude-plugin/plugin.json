@@ -1,0 +1,7 @@
+{
+  "name": "anti-sycophancy-persona",
+  "description": "Tough-partner persona: a synthetic work partner who argues, praises a concrete move, calls nonsense heresy and never flatters. Ships with a run journal that shows which character mechanisms never fired.",
+  "version": "0.1.0",
+  "author": { "name": "Tony Dzi, Palo Alto AI Research Lab", "url": "https://github.com/tonydzi" },
+  "license": "MIT"
+}

@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use anti-sycophancy-persona in research or software, please cite it as below."
+title: "anti-sycophancy-persona"
+type: software
+authors:
+  - family-names: Dziatkovskii
+    given-names: Anton
+    orcid: "https://orcid.org/0000-0001-7408-3054"
+    affiliation: "Palo Alto AI Research Lab"
+repository-code: "https://github.com/tonydzi/anti-sycophancy-persona"
+url: "https://github.com/tonydzi/anti-sycophancy-persona"
+abstract: >-
+  A synthetic work-partner persona that argues instead of flattering, with a run journal that measures which character mechanisms never fired.

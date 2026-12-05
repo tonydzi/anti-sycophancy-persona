@@ -1,0 +1,12 @@
+{
+  "name": "anti-sycophancy-persona",
+  "owner": { "name": "Tony Dzi", "url": "https://github.com/tonydzi" },
+  "plugins": [
+    {
+      "name": "anti-sycophancy-persona",
+      "source": "./",
+      "description": "Tough-partner persona that argues instead of flattering, plus a run journal that measures which character mechanisms never fired.",
+      "category": "productivity"
+    }
+  ]
+}
