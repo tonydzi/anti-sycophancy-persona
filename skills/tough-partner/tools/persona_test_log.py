@@ -104,7 +104,8 @@ def cmd_turn(a, path=LOG):
         print("прогон %s уже закрыт" % a.run, file=sys.stderr)
         return 2
     # empty marks is legal: an honest zero is what makes the blind-spot report work
-    marks = [m.strip() for m in (a.marks or "").split(",") if m.strip()]
+    # dedup keeps order: "verdict,verdict" is one mark, otherwise the report can show >100%
+    marks = list(dict.fromkeys(m.strip() for m in (a.marks or "").split(",") if m.strip()))
     bad = [m for m in marks if m not in MARKS]
     if bad:
         print("неизвестные механизмы: %s\nизвестные: %s" % (", ".join(bad), ", ".join(sorted(MARKS))),

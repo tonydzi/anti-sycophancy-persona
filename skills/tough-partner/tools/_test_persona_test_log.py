@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
-"""Tests for persona_test_log. Journals are tmp_path files, never the default LOG."""
+"""Tests for persona_test_log.py, written by Grok (cross-vendor), 2026-12-05.
+Every test uses a tmp_path journal and never touches the default LOG.
+updated: 2026-12-05"""
 import json
 import os
 import types
@@ -26,6 +28,7 @@ def _never_fired(text):
 
 
 def test_start_rejects_bad_mode_and_prints_run_id(tmp_path, capsys):
+    """start: unknown mode gives rc 2; a valid start prints a run-id beginning with nn-. (test by Grok, 2026-12-05)"""
     path = _journal(tmp_path)
     rc = m.cmd_start(_ns(mode="zzz", name=None, as_who=None), path)
     bad = capsys.readouterr()
@@ -40,6 +43,7 @@ def test_start_rejects_bad_mode_and_prints_run_id(tmp_path, capsys):
 
 
 def test_turn_rejects_unknown_run_closed_run_and_unknown_mechanism(tmp_path, capsys):
+    """turn refuses (rc 2) a run never started, a closed run and an invented mechanism. (test by Grok, 2026-12-05)"""
     path = _journal(tmp_path)
     rc = m.cmd_start(_ns(mode="test", name="NN", as_who="tester"), path)
     run = capsys.readouterr().out.strip()
@@ -67,6 +71,7 @@ def test_turn_rejects_unknown_run_closed_run_and_unknown_mechanism(tmp_path, cap
 
 
 def test_empty_marks_accepted(tmp_path, capsys):
+    """an empty marks list is a legal honest zero and is logged. (test by Grok, 2026-12-05)"""
     path = _journal(tmp_path)
     rc = m.cmd_start(_ns(mode="real", name=None, as_who=None), path)
     run = capsys.readouterr().out.strip()
@@ -86,6 +91,7 @@ def test_empty_marks_accepted(tmp_path, capsys):
 
 
 def test_stop_unknown_run_rc_2(tmp_path, capsys):
+    """stop on a run that was never started returns rc 2. (test by Grok, 2026-12-05)"""
     path = _journal(tmp_path)
     rc = m.cmd_stop(_ns(run="nn-never-started", verdict="нет"), path)
     captured = capsys.readouterr()
@@ -95,6 +101,7 @@ def test_stop_unknown_run_rc_2(tmp_path, capsys):
 
 
 def test_report_empty_journal_says_not_tested(tmp_path, capsys):
+    """empty journal reads as 'not tested', never as a bad persona. (test by Grok, 2026-12-05)"""
     path = _journal(tmp_path)
     with open(path, "w", encoding="utf-8") as fh:
         fh.write("")
@@ -105,6 +112,7 @@ def test_report_empty_journal_says_not_tested(tmp_path, capsys):
 
 
 def test_report_lists_never_fired_and_omits_fired(tmp_path, capsys):
+    """report lists never-fired mechanisms and leaves out the one that fired. (test by Grok, 2026-12-05)"""
     path = _journal(tmp_path)
     fired = "verdict"
     rc = m.cmd_start(_ns(mode="test", name="NN", as_who="tester"), path)
@@ -124,6 +132,7 @@ def test_report_lists_never_fired_and_omits_fired(tmp_path, capsys):
 
 
 def test_report_corrupt_line_and_row_without_ev(tmp_path, capsys):
+    """a corrupt JSON line and a row without 'ev' do not crash report. (test by Grok, 2026-12-05)"""
     path = _journal(tmp_path)
     fired = "praise"
     rc = m.cmd_start(_ns(mode="test", name="NN", as_who="tester"), path)
@@ -147,3 +156,14 @@ def test_report_corrupt_line_and_row_without_ev(tmp_path, capsys):
     _, names = _never_fired(captured.out)
     assert "heresy" in names
     assert fired not in names
+
+
+def test_duplicate_marks_count_once(tmp_path, capsys):
+    """Review finding (Codex, 2026-12-05): 'verdict,verdict' must log one mark, not two."""
+    path = str(tmp_path / "runs.jsonl")
+    m.cmd_start(_ns(mode="test", name="NN", as_who="tester"), path)
+    run = capsys.readouterr().out.strip()
+    assert m.cmd_turn(_ns(run=run, marks="verdict,verdict", note=""), path) == 0
+    rows = [json.loads(x) for x in open(path, encoding="utf-8") if x.strip()]
+    turn = [r for r in rows if r.get("ev") == "turn"][0]
+    assert turn["marks"] == ["verdict"]
