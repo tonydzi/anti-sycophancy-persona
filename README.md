@@ -58,7 +58,7 @@ Testing a persona usually ends with "I liked her". This kit leaves a number inst
 (`disclosure verdict criticism praise heresy antilest pushback mission refusal closed sadmode
 nojournal isolation`), and `report` prints **the mechanisms that never fired once**.
 
-<!-- num-src: 10 of 12=dogfood run nn-261016-221421-8498, run journal report 2026-10-16 -->
+<!-- num-src: 10 of 12=evidence/dogfood-run-2026-10-16.md -->
 Our first dogfood run (8 turns) is the reason this exists: 10 of 12 mechanisms fired, and both
 zeros were holes in the test, not in her. There was no mission journal, so two beats were
 impossible by construction. And when the tester said "talking to you is nicer than to people",
