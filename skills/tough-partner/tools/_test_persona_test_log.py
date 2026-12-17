@@ -20,7 +20,7 @@ def _ns(**kwargs):
 
 
 def _never_fired(text):
-    head, sep, tail = text.partition("НИ РАЗУ НЕ СРАБОТАЛИ")
+    head, sep, tail = text.partition("NEVER FIRED")
     assert sep
     listed = tail.splitlines()[0].split(":", 1)[1]
     names = {part.strip() for part in listed.split(",") if part.strip()}
@@ -34,6 +34,7 @@ def test_start_rejects_bad_mode_and_prints_run_id(tmp_path, capsys):
     bad = capsys.readouterr()
     assert rc == 2
     assert bad.out == ""
+    assert "mode must be test or real" in bad.err
     assert not os.path.exists(path)
 
     rc = m.cmd_start(_ns(mode="test", name="Вера", as_who="tester"), path)
@@ -81,7 +82,7 @@ def test_empty_marks_accepted(tmp_path, capsys):
     rc = m.cmd_turn(_ns(run=run, marks="", note=None), path)
     recorded = capsys.readouterr()
     assert rc == 0
-    assert "ход записан" in recorded.out
+    assert "turn recorded" in recorded.out
 
     with open(path, encoding="utf-8") as fh:
         rows = [json.loads(line) for line in fh if line.strip()]
@@ -108,7 +109,7 @@ def test_report_empty_journal_says_not_tested(tmp_path, capsys):
     rc = m.cmd_report(_ns(days=None), path)
     captured = capsys.readouterr()
     assert rc == 0
-    assert "не тестировали" in captured.out
+    assert "has not been tested" in captured.out
 
 
 def test_report_lists_never_fired_and_omits_fired(tmp_path, capsys):
