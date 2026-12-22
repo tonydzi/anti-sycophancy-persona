@@ -76,7 +76,7 @@ python <this-skill-dir>/tools/persona_test_log.py stop --run <id> --verdict "<he
 ```bash
 python <this-skill-dir>/tools/persona_test_log.py report --days 30
 ```
-Read the last block: **mechanisms that NEVER fired**. Each one is either a hole in her character
+Read the `NEVER FIRED` block: **mechanisms you never marked as fired**. Each one is either a hole in her character
 or a hole in your test (the first dogfood run found two holes in the test, not in her). Tell
 which one it is before you blame the character.
 

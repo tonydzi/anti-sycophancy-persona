@@ -5,7 +5,7 @@
     {
       "name": "anti-sycophancy-persona",
       "source": "./",
-      "description": "Tough-partner persona that argues instead of flattering, plus a run journal that measures which character mechanisms never fired.",
+      "description": "Tough-partner persona that argues instead of flattering, plus a run journal that lists which character mechanisms the agent never logged as fired.",
       "category": "productivity"
     }
   ]

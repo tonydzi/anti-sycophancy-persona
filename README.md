@@ -1,7 +1,8 @@
 # anti-sycophancy-persona
 
-**A synthetic work partner that argues with you instead of agreeing with you, plus a journal that
-proves which parts of her character actually fire.**
+**A synthetic work partner that argues with you instead of agreeing with you, plus a run
+journal where the agent logs which parts of her character fired on each turn, and a report that
+lists the ones never logged.**
 
 Most AI companions slide into the same failure: warm, agreeable, always available. That feels
 nice and makes you worse. This persona is built the other way round:
@@ -54,9 +55,11 @@ instead of inventing one. A fictional journal for test runs ships in `skills/tou
 ## The measurement, not the vibe
 
 Testing a persona usually ends with "I liked her". This kit leaves a number instead.
-`tools/persona_test_log.py` logs which of 13 mechanisms fired on each of her turns
+After each of her turns the agent playing her marks which of 13 mechanisms fired, and
+`tools/persona_test_log.py` stores those marks
 (`disclosure verdict criticism praise heresy antilest pushback mission refusal closed sadmode
-nojournal isolation`), and `report` prints **the mechanisms that never fired once**.
+nojournal isolation`), and `report` prints **the mechanisms never marked once**.
+The script counts the marks; it does not read the dialogue or check that a mark is right.
 
 <!-- num-src: 10 of 12=evidence/dogfood-run-2026-10-16.md -->
 Our first dogfood run (8 turns) is the reason this exists: 10 of 12 mechanisms fired, and both

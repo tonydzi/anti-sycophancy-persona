@@ -10,4 +10,4 @@ authors:
 repository-code: "https://github.com/tonydzi/anti-sycophancy-persona"
 url: "https://github.com/tonydzi/anti-sycophancy-persona"
 abstract: >-
-  A synthetic work-partner persona that argues instead of flattering, with a run journal that measures which character mechanisms never fired.
+  A synthetic work-partner persona that argues instead of flattering, with a run journal that lists which character mechanisms the agent never logged as fired.

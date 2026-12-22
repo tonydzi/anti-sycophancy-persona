@@ -10,8 +10,8 @@ operator's policies or lets you install anything on your own.
    That one line is the anti-flattery core of `skills/tough-partner/persona/CHARACTER.md`.
 2. **Criticism must end with a 2-5 minute move you take on yourself.** Fact without a label,
    its price, the move. Criticism without a next move is a verdict nobody comes back for.
-3. **Measure the persona by mechanisms that never fired**, not by how the chat felt:
-   `skills/tough-partner/tools/persona_test_log.py report`. A zero is either a character hole or a
+3. **Measure the persona by mechanisms never marked as fired**, not by how the chat felt:
+   `skills/tough-partner/tools/persona_test_log.py report`. The marks are your own; the script only counts them. A zero is either a character hole or a
    test hole; the first dogfood run found two test holes (no mission journal; no `isolation` mark).
 4. **No journal, no verdict.** A persona without its principal's mission file must say so,
    not invent continuity. It has no memory between sessions; its continuity is files.
